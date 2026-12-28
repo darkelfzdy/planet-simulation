@@ -13,7 +13,7 @@
 ### FR-01 原生 Git 部署
 
 - Cloudflare Pages 直接关联用户的 GitHub Fork。推送 `cf-tmp` 自动发布到稳定的生产地址，控制台可手动重试部署。
-- `main` 及其他分支的更新不触发 Pages 构建或预览。GitHub 默认分支保持 `main`。
+- GitHub 默认分支与 Pages 生产分支均为 `cf-tmp`。`main` 及其他分支的更新不触发 Pages 构建或预览。
 - 从干净检出完成网页与 Rust WASM 构建，在免费版构建时限内成功发布。无需在 GitHub 保存 Cloudflare 部署令牌。
 
 ### FR-02 固定两片
