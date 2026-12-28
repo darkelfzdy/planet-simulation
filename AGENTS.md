@@ -81,3 +81,16 @@ go test ./server-go                # 若修改了 server-go/，必须补跑 Go �
 
 - 涉及界面/交互改动请参考 [`docs/manual-validation.md`](docs/manual-validation.md) 在 `http://127.0.0.1:18971/` 实测；
 - 提交信息遵循 Conventional Commits（`<type>(<scope>): <subject>`），分支与社区审核流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+
+---
+
+## 7. 本 Fork 的 Cloudflare Pages 适配（`cf-tmp`）
+
+本节补充上游规则。部署适配仅在 `cf-tmp` 维护；除本节外，不改上游原有文件。采用规格锚定开发（Spec-Anchored）：
+
+1. 开发前先读[文档索引](spec/index.md)和[项目进度](spec/status.md)，按任务读取相关规格，核对 Git 分支、工作区和实际代码。
+2. 新增或变更需求时，先明确需求、范围和可验证的验收标准。涉及已确认范围的调整先与用户确认，更新[产品规格](spec/product.md)后再开发。
+3. 开发中主动维护受影响的文档，在[技术架构](spec/architecture.md)记录重要决策、原因及必要的取舍。
+4. 每完成重要任务或阶段，主动执行相应测试与验证，同步相关规格、进度、验证结果、遗留问题和下一步，无需用户提醒。未验证项不得标为通过。
+5. 交接须使新会话的 AI 仅凭项目文档和代码即可继续工作。记录必要的基线、复现方法和阻碍，不依赖历史聊天记录。
+6. 规格使用中文 Markdown，保持简洁、真实、准确；区分设计、实现和实测结果。每项事实只维护一处，其他位置链接引用，避免重复和过度文档化。
