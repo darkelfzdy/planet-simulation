@@ -86,7 +86,7 @@ go test ./server-go                # 若修改了 server-go/，必须补跑 Go �
 
 ## 7. 本 Fork 的 Cloudflare Pages 适配（`cf-tmp`）
 
-本节补充上游规则。部署适配仅在 `cf-tmp` 维护；除本节外，不改上游原有文件。采用规格锚定开发（Spec-Anchored）：
+本节补充上游规则。部署适配仅在 `cf-tmp` 维护；除本节及根目录 `README.md` 开头的部署介绍外，不改上游原有文件。采用规格锚定开发（Spec-Anchored）：
 
 1. 开发前先读[文档索引](spec/index.md)和[项目进度](spec/status.md)，按任务读取相关规格，核对 Git 分支、工作区和实际代码。
 2. 新增或变更需求时，先明确需求、范围和可验证的验收标准。涉及已确认范围的调整先与用户确认，更新[产品规格](spec/product.md)后再开发。

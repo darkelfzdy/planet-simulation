@@ -1,3 +1,15 @@
+# 星球推演 · Cloudflare Pages 部署版
+
+**[在线体验](https://planetcf.pages.dev/)** · [部署与维护指南](spec/architecture.md#部署与维护) · [技术架构](spec/architecture.md) · [项目进度](spec/status.md) · [文档索引](spec/index.md)
+
+本仓库基于 [星球推演 · 世界生成器](https://github.com/yuuranku/planet-simulation)，为个人非商业使用和社区展示提供 Cloudflare Pages 部署方案。推演在浏览器中完成，存档保存在本机。
+
+部署时，在 Cloudflare Pages 中关联你的 GitHub Fork，选择 `cf-tmp` 为生产分支，构建命令填 `node cloudflare/build.cjs`，输出目录填 `dist-cloudflare`。后续推送到该分支即可自动部署。
+
+为满足 Pages 单个静态文件 25 MiB 的限制，构建脚本会把地球档案切成两片。浏览器访问原下载地址时，Pages Functions 按顺序流式返回完整 ZIP，无需修改游戏前端。
+
+---
+
 # 星球推演 · 世界生成器
 
 星球推演是一款可以离线使用的架空世界生成器。给它一颗随机种子，或亲手画出第一块陆地，就能从山脉和河流开始，推演气候、居民、文明与国家的历史。你可以在三维地球上看四季变化，沿时间轴追溯一座城的兴衰，再放大到街区，看河道、桥梁和院落。
