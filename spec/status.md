@@ -1,10 +1,10 @@
 # Cloudflare Pages 部署适配 · 进度与交接
 
-**2026-12-28 · M6 首次发布成功，线上运行待验证。** 用户反馈基本正常，尚未全面测试。
+**2026-12-30 · 1.8.0 已单向合入 `cf-tmp`，生产部署待验证。**
 
 ## 基线
 
-- GitHub 默认分支及本地 `origin/HEAD` 已核实为 `cf-tmp`。`main` 用于同步上游；已合入的初始基线为 `21b44b5bf3947d31920fba52570c97bda94f193c`。
+- GitHub 默认分支及本地 `origin/HEAD` 已核实为 `cf-tmp`。`main` 用于同步上游；当前已合入基线为 `600a50286ab5acae114d7c2e63f06cf8c9dbaa54`。
 - 当前目标文件：`site/engine/data/earth/earth.planet.zip`。基线大小 27,408,927 字节；更新上游后重新检查。
 - 本地验证代码：`227e950`。首次 Pages 发布提交：`31bad18`，生产地址：[planetcf.pages.dev](https://planetcf.pages.dev/)。
 
@@ -33,7 +33,9 @@
 - M6：据用户提供的 Pages 日志，06:02:35–06:03:19 UTC 共约 43.3 秒。Rust 安装 9.953 秒，网页、WASM 和打包校验通过，构建时 ZIP 哈希与本地一致。函数编译成功，识别 `_routes.json`，768 个静态文件成功发布。
 - 线上实测：首页 1.7.11 含源码署名，首页与 ZIP 哈希均匹配线上模组清单。ZIP 带 `?build=1703r1` 及无参数的 GET 均与原件逐字节相同，8 个条目解压校验通过；HEAD 200。无参数下载首次触发客户端 25 秒超时，延长后约 72.5 秒完成。WASM 类型正确，与本地一致且通过 `WebAssembly.validate`。用户反馈指标暂无数据，不能据此确定 CPU 用量。
 
-## 2026-12-30 · 1.8.0 合并前评估（未合并、未发布）
+## 2026-12-30 · 1.8.0 评估与单向合并
+
+- 正式合并：`1211cd2` ← `600a502`，无冲突。复用[上游同提交 CI](https://github.com/yuuranku/planet-simulation/actions/runs/52727057617) 的 4 项成功结果，含 Node 和 Windows 回归。本地单核执行 `node cloudflare/build.cjs` 通过，839 个文件，首页标题和品牌均为 1.8.0，部署专项 7/7 通过。
 
 - `cf-tmp` 的 `f495c48` 与 `main` 的 `600a502` 共同基线仍为 `21b44b5`。`git merge-tree --write-tree cf-tmp main` 无冲突，隔离工作树按预演树 `d1269ed` 验证。
 - Node 26.15.0、Rust 1.101.0：`npm ci`、`node cloudflare/build.cjs`、类型和格式检查通过，部署副本 838 个文件，专项 7/7、Python 服务身份测试 2/2 通过。Wrangler 本地 GET（无参数及 `?build=180010`）逐字节匹配基线 ZIP，8 项解压正常，HEAD 200。Chromium 确认首页署名、浏览器存储入口、地球解码和 WASM 独立实例化。尚未验证完整推演、真实旧档升级及新版生产部署。
@@ -43,6 +45,6 @@
 
 ## 下一步
 
-按[部署与维护](architecture.md#部署与维护)核实函数实际调用范围与 CPU 指标、生产与预览分支触发行为，再进行 M7。
+先核对生产首页 1.8.0、隔离响应头及地球 ZIP `?build=180010`，按[部署与维护](architecture.md#部署与维护)核实函数实际调用范围与 CPU 指标、生产与预览分支触发行为，再进行 M7。
 
 完成阶段后更新本页：列出验证对象和版本、方法、结果、未验证项、阻碍和下一步。保留必要证据，旧过程由 Git 追溯。
