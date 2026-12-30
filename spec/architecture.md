@@ -29,7 +29,7 @@ GitHub 保存源码与规格。Pages 从 `cf-tmp` 构建，静态服务负责普
 1. 保留 Pages 的自动依赖安装，本地先执行 `npm ci`。`CF_PAGES=1` 时，若找不到 rustup，入口通过 curl 调用 Rust 官方安装器，再安装指定 Rust 和 `wasm32-unknown-unknown` 目标。本地使用已有 rustup 默认工具链。
 2. 顺序执行 `npm run build:all`、`npm run build:wasm`、`npm run verify:package`。按[上游发布检查表](../docs/release-checklist.md)确认关键文件存在且非空。原始校验依赖完整 ZIP，必须先于分片。
 3. 仅清理已核实的专用输出目录，复制构建好的 `site/`。所有部署改写在副本中完成，不回写上游受控文件。
-4. 在副本首页品牌下补充「星球推演 · 世界生成器」和[源码地址](https://github.com/yuuranku/planet-simulation)。先用上游 `buildCatalog` 重建模组清单，再按协议切割并校验，移除副本完整 ZIP。生成 `_routes.json`，复制 `LICENSE`、`NOTICE.md` 和 `android/assets/licenses` 中的声明，保留站内许可证。
+4. 在副本首页品牌下补充「星球推演 · 世界生成器」和[源码地址](https://github.com/yuuranku/planet-simulation)，适配地球仪模组请求。用同一版本的上游 `buildCatalog` 重建模组清单，再按协议切割并校验，移除副本完整 ZIP。生成 `_headers`、`_routes.json`，复制 `LICENSE`、`NOTICE.md` 和 `android/assets/licenses` 中的声明，保留站内许可证。
 5. 核对路由、资源、文件数及大小。任何检查失败均输出可定位的原因并以失败状态退出。成功后由 Pages 统一发布函数和静态文件。
 
 ## 分片与请求协议
@@ -94,3 +94,5 @@ GitHub 保存源码与规格。Pages 从 `cf-tmp` 构建，静态服务负责普
 | ADR-07 | 不用额外云存储，简化维护并遵守零成本约束。 |
 | ADR-08 | 中文操作指南并入本页，初期只维护五份文档，避免重复。 |
 | ADR-09 | 署名后、分片前刷新模组清单，使首页哈希和入口偏移反映实际部署内容，同时保留完整 ZIP 的逻辑路径和哈希。 |
+| ADR-10 | 在清单生成后写入 Pages 静态资源 `_headers`，按 FR-05 开启跨源隔离，允许新版地区计算使用共享内存。第三方跨域资源需兼容 COEP；同源 ZIP 函数不承担页面隔离配置。 |
+| ADR-11 | Pages 对 `engine/globe/globe.html` 返回 308。仅在副本 `engine/app/mod-launch.js` 和 `__mods/sw.js` 的目录 URL 处理点追加精确映射，直接请求 `engine/globe/globe`。保持清单键、禁止跳转和内容校验；匹配点缺失、重复或入口变化时阻断发布。 |

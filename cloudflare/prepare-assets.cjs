@@ -38,6 +38,18 @@ function credit(html) {
     return html.replace(brand, (button) => `<div style="display:grid;gap:2px;flex:none">${button}${link}</div>`);
 }
 
+function adaptGlobe(file) {
+    const script = fs.readFileSync(file, 'utf8');
+    // 两个读取器已将 index.html 转成目录 URL。只在此处转换地球仪的物理请求路径。
+    const anchor = String.raw`.replace(/(^|\/)index\.html$/, `;
+    const matches = ['"', "'"].map((q) => `${anchor}${q}$1./${q})`).filter((s) => script.includes(s));
+    if (matches.length !== 1 || script.split(anchor).length !== 2) {
+        throw new Error(`${file}: 模组路径适配点变化，请核对上游加载逻辑`);
+    }
+    const clean = String.raw`.replace(/^engine\/globe\/globe\.html$/, 'engine/globe/globe')`;
+    fs.writeFileSync(file, script.replace(matches[0], (match) => match + clean));
+}
+
 function checkLimits(root) {
     let count = 0;
     for (const relative of fs.readdirSync(root, { recursive: true })) {
@@ -64,9 +76,17 @@ function prepare(root) {
     try {
         const home = target('index.html');
         fs.writeFileSync(home, credit(fs.readFileSync(home, 'utf8')));
+        adaptGlobe(target('engine/app/mod-launch.js'));
+        adaptGlobe(target('__mods/sw.js'));
         // 模组清单描述浏览器看到的完整 ZIP 和署名后的首页，而非内部两片。
         const catalog = buildCatalog(out);
+        if (catalog.entries.globe?.path !== 'engine/globe/globe.html') throw new Error('地球仪入口已变化');
         fs.writeFileSync(target('mod-catalog.json'), JSON.stringify(catalog) + '\n');
+        fs.writeFileSync(
+            target('_headers'),
+            '/*\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n',
+            { flag: 'wx' }
+        );
         split(target(archive));
         for (const file of ['LICENSE', 'NOTICE.md']) fs.copyFileSync(path.join(root, file), target(file));
         fs.cpSync(path.join(root, 'android/assets/licenses'), target('licenses'), { recursive: true });

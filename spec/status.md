@@ -33,6 +33,14 @@
 - M6：据用户提供的 Pages 日志，06:02:35–06:03:19 UTC 共约 43.3 秒。Rust 安装 9.953 秒，网页、WASM 和打包校验通过，构建时 ZIP 哈希与本地一致。函数编译成功，识别 `_routes.json`，768 个静态文件成功发布。
 - 线上实测：首页 1.7.11 含源码署名，首页与 ZIP 哈希均匹配线上模组清单。ZIP 带 `?build=1703r1` 及无参数的 GET 均与原件逐字节相同，8 个条目解压校验通过；HEAD 200。无参数下载首次触发客户端 25 秒超时，延长后约 72.5 秒完成。WASM 类型正确，与本地一致且通过 `WebAssembly.validate`。用户反馈指标暂无数据，不能据此确定 CPU 用量。
 
+## 2026-12-30 · 1.8.0 合并前评估（未合并、未发布）
+
+- `cf-tmp` 的 `f495c48` 与 `main` 的 `600a502` 共同基线仍为 `21b44b5`。`git merge-tree --write-tree cf-tmp main` 无冲突，隔离工作树按预演树 `d1269ed` 验证。
+- Node 26.15.0、Rust 1.101.0：`npm ci`、`node cloudflare/build.cjs`、类型和格式检查通过，部署副本 838 个文件，专项 7/7、Python 服务身份测试 2/2 通过。Wrangler 本地 GET（无参数及 `?build=180010`）逐字节匹配基线 ZIP，8 项解压正常，HEAD 200。Chromium 确认首页署名、浏览器存储入口、地球解码和 WASM 独立实例化。尚未验证完整推演、真实旧档升级及新版生产部署。
+- Chromium 通过 `WorldStore.earthArchive(blob)` 显式写入后刷新，`BuiltinEarth.archive()` 读回 27,408,927 字节，累计仅一次 ZIP 请求；未覆盖自动落盘。上游 Node 全量回归因 CPU 发热已暂停，未完成，未经同意不得恢复。合并前备份重要世界、资料库及模组组合，旧快照可能重算。
+- FR-05 部署适配（ADR-10/11）本地验证：1.7.11 和 1.8.0 预演树分别使用各自的 `scripts/mod-catalog.cjs` 生成副本（770 / 839 个文件），单核串行 `node --test --test-concurrency=1 cloudflare/deploy.test.cjs` 均通过 7/7。跨版本调用会把错误版本写入清单。
+- Wrangler 1.8.0 预演：Chromium 首页、引擎页 `crossOriginIsolated` 为真且可用 `SharedArrayBuffer`，推演 Worker 两项响应头齐全。禁止跳转读取地球仪返回 200 且哈希匹配；导入含 shell、engine、globe 入口的最小代码包，启用并启动后在地球仪 iframe 确认入口执行。未测实际并行加速、第三方跨域资源和线上效果。
+
 ## 下一步
 
 按[部署与维护](architecture.md#部署与维护)核实函数实际调用范围与 CPU 指标、生产与预览分支触发行为，再进行 M7。

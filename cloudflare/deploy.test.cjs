@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const vm = require('node:vm');
 const { createHash } = require('node:crypto');
 const { prepare, split, checkLimits, credit } = require('./prepare-assets.cjs');
 
@@ -46,7 +47,7 @@ test('拒绝缺失、空或超过两片容量的档案，检查其他资源边�
     assert.throws(() => checkLimits(dir), /overflow.bin.*26214400/);
 });
 
-test('真实构建副本重复生成，清单、路由和原件保持一致', (t) => {
+test('真实构建副本重复生成，清单、路由和原件保持一致', async (t) => {
     const dir = temp(t);
     for (const file of ['site', 'android/assets/licenses', 'LICENSE', 'NOTICE.md']) {
         fs.cpSync(path.join(root, file), path.join(dir, file), { recursive: true });
@@ -54,6 +55,8 @@ test('真实构建副本重复生成，清单、路由和原件保持一致', (t
     const read = (file) => fs.readFileSync(path.join(dir, file));
     const original = read('site' + archive);
     const home = read('site/index.html');
+    const readers = ['engine/app/mod-launch.js', '__mods/sw.js'];
+    const originals = readers.map((file) => read('site/' + file));
     prepare(dir);
     prepare(dir);
     assert.deepEqual(read('site' + archive), original);
@@ -68,6 +71,34 @@ test('真实构建副本重复生成，清单、路由和原件保持一致', (t
     const hash = (data) => createHash('sha256').update(data).digest('hex');
     assert.equal(files['index.html'].sha256, hash(html));
     assert.equal(files[archive.slice(1)].sha256, hash(original));
+    const headers = read('dist-cloudflare/_headers').toString();
+    assert.match(headers, /^\/\*\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n$/);
+    assert.equal(files[readers[0]].sha256, hash(read('dist-cloudflare/' + readers[0])));
+    // 执行部署副本中的实际读取函数，截获请求，避免依赖浏览器和网络。
+    for (const [i, file] of readers.entries()) {
+        assert.deepEqual(read('site/' + file), originals[i]);
+        const script = read('dist-cloudflare/' + file).toString();
+        const body = script.match(i ? /^async function original\([\s\S]*?^}/m : /^  async function load\([\s\S]*?^  }/m);
+        const base = 'https://example.org/';
+        const load = vm.runInNewContext(`(${body[0]})`, {
+            URL, Headers, Response, base, android: false,
+            fetch(url, options) {
+                assert.equal(options.redirect, 'error');
+                return new Response(url.href);
+            }
+        });
+        for (const [logical, physical] of [
+            ['engine/globe/globe.html', 'engine/globe/globe'],
+            ['engine/index.html', 'engine/'],
+            ['other/globe.html', 'other/globe.html']
+        ]) {
+            const response = i ? await load(new Request(base + '?v=1'), logical, {}) : await load(logical);
+            assert.equal(await response.text(), base + physical + (i ? '?v=1' : ''));
+        }
+    }
+    fs.writeFileSync(path.join(dir, 'site/__mods/sw.js'), '/* changed upstream */');
+    assert.throws(() => prepare(dir), /模组路径适配点变化/);
+    assert.equal(fs.existsSync(path.join(dir, 'dist-cloudflare')), false);
 });
 
 async function request(method, fetch) {
